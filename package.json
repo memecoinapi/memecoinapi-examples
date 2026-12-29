@@ -1,0 +1,33 @@
+{
+  "name": "memecoinapi-examples",
+  "version": "1.0.0",
+  "description": "Official copy-paste starter kits for memecoinapi.com: OpenAI / Anthropic / Vercel AI SDK agent tools, n8n workflow, Google Sheets, Python & Node.js scripts (88 read-only crypto & memecoin endpoints).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "memecoinapi",
+    "solana",
+    "pumpfun",
+    "memecoin",
+    "ai-agents",
+    "openai",
+    "claude",
+    "mcp",
+    "n8n",
+    "google-sheets",
+    "examples",
+    "crypto-api"
+  ],
+  "author": "Memecoin API <https://memecoinapi.com>",
+  "license": "MIT",
+  "homepage": "https://memecoinapi.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/memecoinapi/memecoinapi-examples.git"
+  }
+}

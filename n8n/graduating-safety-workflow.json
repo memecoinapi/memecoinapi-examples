@@ -1,0 +1,64 @@
+{
+  "name": "Memecoin API — Graduating Coins & Safety Check to Discord",
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "Every 5 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300],
+      "parameters": {
+        "rule": { "interval": [{ "field": "minutes", "minutesInterval": 5 }] }
+      }
+    },
+    {
+      "id": "graduating",
+      "name": "Memecoin API: Graduating Coins",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300],
+      "parameters": {
+        "url": "https://api.memecoinapi.com/v1/memecoin/graduating",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "limit", "value": "5" }]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer {{$env.MEMECOINAPI_KEY}}" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "split",
+      "name": "Split Coins",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "parameters": { "fieldToSplitOut": "data.graduating" }
+    },
+    {
+      "id": "safety",
+      "name": "Memecoin API: Safety Score",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 300],
+      "parameters": {
+        "url": "=https://api.memecoinapi.com/v1/memecoin/token/{{$json.mint}}/safety",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer {{$env.MEMECOINAPI_KEY}}" }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 5 Minutes": { "main": [[{ "node": "Memecoin API: Graduating Coins", "type": "main", "index": 0 }]] },
+    "Memecoin API: Graduating Coins": { "main": [[{ "node": "Split Coins", "type": "main", "index": 0 }]] },
+    "Split Coins": { "main": [[{ "node": "Memecoin API: Safety Score", "type": "main", "index": 0 }]] }
+  }
+}
