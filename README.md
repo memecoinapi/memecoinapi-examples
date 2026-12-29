@@ -20,13 +20,21 @@ Official copy-paste templates for **[memecoinapi.com](https://memecoinapi.com)**
 
 ## Vercel AI SDK
 
-Use your app's `ai` package to build the tool map, then pass `tools` to `generateText` or `streamText`.
+Use your app's `ai` package to build the tool map for `generateText` or `streamText`.
+With `AI_GATEWAY_API_KEY` and `MEMECOINAPI_KEY` set, this example allows a second step so the model can summarize the tool result.
 
 ```js
-import { jsonSchema, tool } from 'ai';
+import { generateText, jsonSchema, stepCountIs, tool } from 'ai';
 import { toVercelTools } from './ai-agents/vercel-ai.js';
 
 const tools = toVercelTools({ tool, jsonSchema });
+const { text } = await generateText({
+  model: 'openai/gpt-4o-mini',
+  tools,
+  prompt: 'Use get_trending_memecoins to list three trending memecoins from the past hour.',
+  stopWhen: stepCountIs(2),
+});
+console.log(text);
 ```
 
 Tool calls use `MEMECOINAPI_KEY` by default. To override client options such as `fetchImpl`, pass them as the second argument to `toVercelTools`.

@@ -51,13 +51,14 @@ test('AI agent tool adapters export valid OpenAI & Anthropic schemas and execute
   assert.equal(out.score, 92);
 });
 
+const mockVercelSdk = {
+  tool: (definition) => definition,
+  jsonSchema: (schema) => ({ jsonSchema: schema }),
+};
+
 test('Vercel AI SDK tools preserve every schema and execute with the supplied client options', async () => {
-  const sdk = {
-    tool: (definition) => definition,
-    jsonSchema: (schema) => ({ jsonSchema: schema }),
-  };
   const data = [{ symbol: 'TEST' }];
-  const tools = toVercelTools(sdk, {
+  const tools = toVercelTools(mockVercelSdk, {
     key: 'offline-test-key',
     baseUrl: 'https://example.invalid',
     fetchImpl: async (url) => {
@@ -75,6 +76,26 @@ test('Vercel AI SDK tools preserve every schema and execute with the supplied cl
 
   const result = await tools.get_trending_memecoins.execute({ window: '5m', limit: 3 });
   assert.deepEqual(result, data);
+});
+
+test('Vercel tools apply defaults, ignore extra fields and omit unknown tools', async () => {
+  const requests = [];
+  const tools = toVercelTools(mockVercelSdk, {
+    key: 'offline-test-key',
+    baseUrl: 'https://example.invalid',
+    fetchImpl: async (url) => {
+      requests.push(url);
+      return mockRes({ data: [] });
+    },
+  });
+
+  assert.equal(tools.unknown_tool, undefined);
+  await tools.get_trending_memecoins.execute({});
+  await tools.get_trending_memecoins.execute({ limit: 2, extra: 'ignored' });
+  assert.deepEqual(requests, [
+    'https://example.invalid/v1/memecoin/trending?window=1h&limit=10',
+    'https://example.invalid/v1/memecoin/trending?window=1h&limit=2',
+  ]);
 });
 
 test('n8n workflow JSON is valid and uses Bearer MEMECOINAPI_KEY', () => {
